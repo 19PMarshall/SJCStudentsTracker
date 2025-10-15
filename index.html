@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Development Tracker</title>
+  <link rel="stylesheet" href="Styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Student Development Tracker</h1>
+    <nav class="navLinks">
+      <a href="index.html">Home</a>
+      <a href="entries.html">All Entries</a>
+      <a id="navBadge" href="awards.html">(None)</a>
+    </nav>
+    <div class="formActions">
+      <span id="userLabel"></span>
+      <button id="logoutBtn" class="btn" type="button">Logout</button>
+    </div>
+  </header>
+  <script>
+    document.getElementById('logoutBtn')?.addEventListener('click', () => {
+      localStorage.removeItem('token');
+      localStorage.removeItem('username');
+      window.location.href = 'login.html';
+    });
+  </script>
+
+  <main>
+    <div id="notification-container"></div>
+
+    <!-- Tabs -->
+    <div id="tabs">
+      <button data-type="assembly" class="active">Assembly</button>
+      <button data-type="student-leader">Student Leader</button>
+      <button data-type="trip">Trip</button>
+      <button data-type="house-event">House Event</button>
+      <button data-type="council">Council</button>
+      <button data-type="sports-day">Sports Day</button>
+      <button data-type="club">Club</button>
+    </div>
+
+    <!-- Entry Form -->
+    <form id="entryForm">
+      <input type="hidden" name="id" />
+      <div class="formRow">
+        <label>Date</label>
+        <input type="date" name="date" required />
+      </div>
+      <div class="formRow">
+        <label>Title</label>
+        <input type="text" name="title" required />
+      </div>
+      <div class="formRow">
+        <label>Description</label>
+        <textarea name="description"></textarea>
+      </div>
+      <div class="formRow">
+        <label>Gained (e.g. confidence, teamwork)</label>
+        <input type="text" name="gained" />
+      </div>
+      <div class="formRow" id="difficultyRow">
+        <label>Difficulty</label>
+        <select name="difficulty" required>
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+      </div>
+      <div id="clubRow" style="display:none;">
+        <div class="formRow">
+          <label>Club Name</label>
+          <input type="text" name="clubName" />
+        </div>
+        <div class="formRow">
+          <label>Stamps</label>
+          <input type="number" name="stamps" value="0" />
+          <button type="button" class="btn" id="addStampBtn">+ Stamp</button>
+        </div>
+      </div>
+      <div class="formActions">
+        <button type="submit" class="btn">Save</button>
+        <button type="button" class="btn" id="clearForm">Clear</button>
+      </div>
+    </form>
+
+    <!-- Entries -->
+    <section>
+      <h2>Entries (<span id="entriesCount">0</span>)</h2>
+      <ul id="entries"></ul>
+    </section>
+
+    <!-- Summary -->
+    <section>
+      <h2>Summary</h2>
+      <p>Total Points: <span id="totalPoints">0</span></p>
+      <p>Badge: <span id="badge">None</span></p>
+      <div class="formActions">
+        <button class="btn" onclick="downloadPDF()">Download PDF</button>
+        <button class="btn" onclick="downloadExcel()">Download Excel</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

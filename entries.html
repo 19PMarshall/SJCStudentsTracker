@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Entries - Student Development Tracker</title>
+  <link rel="stylesheet" href="Styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Student Development Tracker</h1>
+    <nav class="navLinks">
+      <a href="index.html">Home</a>
+      <a href="entries.html">All Entries</a>
+      <a id="navBadge" href="awards.html">(None)</a>
+    </nav>
+    <div class="formActions">
+      <span id="userLabel"></span>
+      <button class="btn danger" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="notification-container"></div>
+
+    <section>
+      <h2>All Entries</h2>
+      <table id="entriesTable">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Title</th>
+            <th>Description</th>
+            <th>Gained</th>
+            <th>Points</th>
+            <th>Club</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <!-- Export Buttons -->
+      <div class="formActions" style="margin-top:1rem;">
+        <button class="btn" onclick="downloadEntriesPDF()">Download PDF</button>
+        <button class="btn" onclick="downloadEntriesExcel()">Download Excel</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Load entries logic -->
+  <script>
+    const API_BASE = "http://127.0.0.1:3000";
+    const _token = localStorage.getItem("token");
+    const _username = localStorage.getItem("username");
+
+    if (!_token) window.location.href = "login.html";
+
+    // Welcome label
+    const userLabel = document.getElementById("userLabel");
+    if (userLabel && _username) userLabel.textContent = `Welcome, ${_username}`;
+
+    // Notifications
+    function showNotification(message, type = "info") {
+      const container = document.getElementById("notification-container");
+      if (!container) return;
+      const notif = document.createElement("div");
+      notif.className = "notification " + type;
+      notif.innerHTML = message;
+      container.appendChild(notif);
+      setTimeout(() => {
+        notif.style.opacity = "0";
+        notif.style.transition = "opacity 0.5s";
+        setTimeout(() => notif.remove(), 500);
+      }, 3000);
+    }
+
+    // Load entries
+    async function loadEntries() {
+      try {
+        const res = await fetch(API_BASE + "/entries", {
+          headers: { Authorization: "Bearer " + _token },
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const data = await res.json();
+
+        renderEntries(data);
+
+        // Update badge
+        const total = data.reduce((s, i) => s + Number(i.points || 0), 0);
+        const newBadge = getAward(total);
+        const navBadge = document.getElementById("navBadge");
+        if (navBadge) navBadge.innerHTML = formatBadge(newBadge);
+      } catch (err) {
+  showNotification("Network error: " + (err.message || "Please try again."), "error");
+  }
+
+    }
+
+    // Render entries table
+    function renderEntries(entries) {
+      const tbody = document.querySelector("#entriesTable tbody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+
+      if (!entries.length) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td colspan="7" style="text-align:center; color:#6b7280;">No entries found</td>`;
+        tbody.appendChild(tr);
+        return;
+      }
+
+      entries.forEach((e) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escape(e.date || "")}</td>
+          <td>${capitalizeWords(escape(e.type || ""))}</td>
+          <td>${capitalizeWords(escape(e.title || ""))}</td>
+          <td>${capitalizeWords(escape(e.description || ""))}</td>
+          <td>${capitalizeWords(escape(e.gained || ""))}</td>
+          <td>${escape(e.points || "")}</td>
+          <td>${capitalizeWords(escape(e.clubName || ""))}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Helpers
+    function capitalizeWords(str = "") {
+      return str.replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+
+    function escape(s = "") {
+      return String(s)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function getAward(points) {
+      if (points >= 60) return "Gold";
+      if (points >= 30) return "Silver";
+      if (points >= 10) return "Bronze";
+      return "None";
+    }
+
+    function formatBadge(b) {
+      switch (b) {
+        case "Bronze": return "🥉 Bronze";
+        case "Silver": return "🥈 Silver";
+        case "Gold": return "🥇 Gold";
+        default: return "(None)";
+      }
+    }
+
+    // Export functions
+    function triggerDownload(u, f) {
+      const l = document.createElement("a");
+      l.href = u;
+      l.download = f;
+      document.body.appendChild(l);
+      l.click();
+      l.remove();
+    }
+
+    function downloadEntriesPDF() {
+      triggerDownload(
+        API_BASE + "/export/pdf?token=" + _token + "&user=" + encodeURIComponent(_username),
+        "entries.pdf"
+      );
+    }
+
+    function downloadEntriesExcel() {
+      triggerDownload(
+        API_BASE + "/export/excel?token=" + _token + "&user=" + encodeURIComponent(_username),
+        "entries.xlsx"
+      );
+    }
+
+    // Logout
+    window.logout = function () {
+      localStorage.removeItem("token");
+      localStorage.removeItem("username");
+      localStorage.setItem("loggedOut", "true");
+      window.location.href = "login.html";
+    };
+
+    // Init
+    loadEntries();
+
+    // browser console
+    localStorage.getItem('token')
+  </script>
+</body>
+</html>

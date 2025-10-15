@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Awards - Student Development Tracker</title>
+  <link rel="stylesheet" href="Styles.css" />
+</head>
+<body>
+  <header>
+  <h1>Student Development Tracker</h1>
+  <nav class="navLinks">
+    <a href="index.html">Home</a>
+    <a href="entries.html">All Entries</a>
+    <a id="navBadge" href="awards.html">(None)</a>
+  </nav>
+  <div class="formActions">
+    <span id="userLabel"></span>
+    <button class="btn danger" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+  <main>
+    <div id="notification-container"></div>
+
+    <section>
+      <h2>Awards</h2>
+      <p>Your current award: <strong><span id="currentAward">Loading...</span></strong></p>
+      <p>Total Points: <strong><span id="totalPoints">0</span></strong></p>
+
+      <ul id="awardsList" class="awards-list">
+        <li data-award="Bronze">
+          <h3>🥉 Bronze Award</h3>
+          <p>Earn at least <strong>10 points</strong></p>
+        </li>
+        <li data-award="Silver">
+          <h3>🥈 Silver Award</h3>
+          <p>Earn at least <strong>30 points</strong></p>
+        </li>
+        <li data-award="Gold">
+          <h3>🥇 Gold Award</h3>
+          <p>Earn at least <strong>60 points</strong></p>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="awards.js"></script>
+</body>
+</html>
